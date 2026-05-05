@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>直播数据新建 - 多选修复版</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+    }
+    body {
+      background: #f5f7fa;
+      font-size: 12px;
+      color: #333;
+    }
+    .container {
+      max-width: 1600px;
+      margin: 10px auto;
+      background: #fff;
+      border: 1px solid #d1dbe5;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .header {
+      padding: 10px 15px;
+      background: #eef1f6;
+      border-bottom: 1px solid #d1dbe5;
+      font-size: 14px;
+      font-weight: bold;
+      color: #1f2d3d;
+    }
+    .content {
+      padding: 15px;
+    }
+    .base-info {
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .form-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-item label {
+      color: #4e5969;
+    }
+    .form-item label .required {
+      color: #f53f3f;
+    }
+    select, input {
+      border: 1px solid #c9cdd4;
+      border-radius: 3px;
+      padding: 4px 8px;
+      font-size: 12px;
+      height: 28px;
+      outline: none;
+    }
+    select:focus, input:focus {
+      border-color: #409eff;
+      box-shadow: 0 0 0 2px rgba(64,158,255,0.2);
+    }
+    .gray-input {
+      background: #f5f7fa !important;
+      color: #666 !important;
+      cursor: not-allowed !important;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #1f2d3d;
+      margin: 15px 0 8px;
+      padding-left: 5px;
+      border-left: 3px solid #409eff;
+    }
+    .platform-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+      border: 1px solid #e5e6eb;
+    }
+    .platform-table th, .platform-table td {
+      border: 1px solid #e5e6eb;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 12px;
+    }
+    .platform-table th {
+      background: #f7f8fa;
+      font-weight: bold;
+      color: #4e5969;
+    }
+    .platform-row {
+      cursor: pointer;
+    }
+    .platform-row:hover {
+      background: #f2f6fc;
+    }
+    .platform-row.selected {
+      background: #e6f7ff;
+    }
+    .relation-text {
+      line-height: 1.6;
+    }
+
+    .manual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .add-btn {
+      background: #409eff;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .add-btn:hover {
+      background: #337ecc;
+    }
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e5e6eb;
+      border-radius: 3px;
+    }
+    .manual-table {
+      width: 100%;
+      min-width: 1400px;
+      border-collapse: collapse;
+    }
+    .manual-table th {
+      background: #f7f8fa;
+      font-weight: bold;
+      color: #4e5969;
+      border: 1px solid #e5e6eb;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .manual-table td {
+      border: 1px solid #e5e6eb;
+      padding: 6px;
+      text-align: left;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+    .sub-row {
+      background: #f9fafc;
+    }
+    .sub-row td {
+      padding-left: 15px;
+    }
+    .disabled-select {
+      background: #f5f7fa;
+      color: #666;
+      cursor: not-allowed;
+    }
+    .file-icon {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      background: url('https://img.icons8.com/fluency-systems-regular/20/409eff/attach.png') no-repeat center;
+      cursor: pointer;
+    }
+    .delete-btn {
+      color: #f53f3f;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 12px;
+      padding: 2px 5px;
+    }
+    .delete-btn:disabled {
+      color: #c9cdd4;
+      cursor: not-allowed;
+    }
+
+    .footer {
+      padding: 15px;
+      text-align: center;
+      border-top: 1px solid #e5e6eb;
+    }
+    .footer button {
+      padding: 8px 20px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      margin: 0 5px;
+      border: none;
+    }
+    .btn-confirm {
+      background: #409eff;
+      color: #fff;
+    }
+    .btn-save {
+      background: #67c23a;
+      color: #fff;
+    }
+    .btn-cancel {
+      background: #f5f7fa;
+      color: #4e5969;
+      border: 1px solid #c9cdd4;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">直播数据新建</div>
+  
+  <div class="content">
+    <div class="base-info">
+      <div class="form-item">
+        <label><span class="required">*</span>店铺：</label>
+        <select id="mainShop">
+          <option>uena官方店</option>
+          <option>uena时装店</option>
+        </select>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>直播日期：</label>
+        <input type="date" id="liveDate" value="2026-04-27">
+      </div>
+    </div>
+
+    <div class="section-title">平台直播数据</div>
+    <table class="platform-table">
+      <thead>
+        <tr>
+          <th width="50">关联记录</th>
+          <th>直播时间</th>
+          <th>直播间成交GMV</th>
+          <th>投放消耗</th>
+          <th>已关联主播记录</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="platform-row" data-gmv="37924.86" data-cost="3009.73" data-start="2026-04-27T10:03" data-end="2026-04-27T18:13">
+          <td><input type="radio" name="platform" class="platform-radio"></td>
+          <td>2026-04-27 10:03 ~ 18:13 (8.17h)</td>
+          <td>37924.86</td>
+          <td>3009.73</td>
+          <td class="relation-text">时间：10:03 ~ 14:03（宋文慧(千惠)，GMV：24000，消耗：2202.32）<br>时间：14:03 ~ 18:03（金溢妙(妙妙)，GMV：18113，消耗：807.41）</td>
+        </tr>
+        <tr class="platform-row selected" data-gmv="7089.56" data-cost="518.00" data-start="2026-04-27T19:04" data-end="2026-04-27T22:34">
+          <td><input type="radio" name="platform" class="platform-radio" checked></td>
+          <td>2026-04-27 19:04 ~ 22:34 (3.48h)</td>
+          <td>7089.56</td>
+          <td>518.00</td>
+          <td>-</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="manual-header">
+      <div class="section-title">手动完善数据</div>
+      <button class="add-btn" id="addRecord">+添加直播时间段</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="manual-table" id="manualTable">
+        <thead>
+          <tr>
+            <th>店铺</th>
+            <th>*直播时间段</th>
+            <th>是否双开</th>
+            <th>双开店铺（按住Ctrl多选）</th>
+            <th>*直播GMV</th>
+            <th>*投放消耗</th>
+            <th>*主播</th>
+            <th>*中控</th>
+            <th>*场控</th>
+            <th>运营</th>
+            <th>备注</th>
+            <th>凭证</th>
+            <th>主播其他时间</th>
+            <th>主播其他说明</th>
+            <th>非主播其他时间</th>
+            <th>非主播其他说明</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="manualTbody">
+          <tr class="main-row" data-index="1">
+            <td><input type="text" class="shop gray-input" value="uena官方店" readonly></td>
+            <td><input type="datetime-local" class="startTime" value="2026-04-27T20:00"> ~ <input type="datetime-local" class="endTime" value="2026-04-28T00:30"></td>
+            <td><input type="checkbox" class="isDoubleOpen"> 是</td>
+            <td>
+              <select class="doubleShop" multiple size="3" disabled>
+                <option value="uena旗舰店(淘宝)">uena旗舰店(淘宝)</option>
+                <option value="uena时装店">uena时装店</option>
+                <option value="uena京东店">uena京东店</option>
+              </select>
+            </td>
+            <td><input type="number" class="gmv" step="0.01"></td>
+            <td><input type="number" class="cost" step="0.01"></td>
+            <td><select class="anchor"><option value="">请选择</option><option>宋文慧</option><option>金溢妙</option></select></td>
+            <td><select class="control"><option value="">请选择</option><option>中控1</option><option>中控2</option></select></td>
+            <td><select class="fieldControl"><option value="">请选择</option><option>场控1</option><option>场控2</option></select></td>
+            <td><select class="operator"><option value="">请选择</option><option>运营1</option><option>运营2</option></select></td>
+            <td><input type="text" class="remark"></td>
+            <td><span class="file-icon"></span></td>
+            <td><input type="number" class="otherHour" step="0.01"></td>
+            <td><input type="text" class="otherRemark"></td>
+            <td><input type="number" class="noAnchorHour" step="0.01"></td>
+            <td><input type="text" class="noAnchorRemark"></td>
+            <td><button class="delete-btn" disabled>删除</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn-confirm" id="confirmBtn">保存并确定</button>
+    <button class="btn-save" id="saveBtn">保存</button>
+    <button class="btn-cancel" id="cancelBtn">取消</button>
+  </div>
+</div>
+
+<script>
+  let selectedPlatformRow = document.querySelector('.platform-row.selected');
+  let recordIndex = 1;
+  const mainShopInput = document.getElementById('mainShop');
+  const tbody = document.getElementById('manualTbody');
+
+  document.querySelectorAll('.platform-row').forEach(row => {
+    row.addEventListener('click', () => {
+      document.querySelectorAll('.platform-row').forEach(r => r.classList.remove('selected'));
+      const radio = row.querySelector('.platform-radio');
+      if (selectedPlatformRow === row) {
+        radio.checked = false;
+        selectedPlatformRow = null;
+      } else {
+        radio.checked = true;
+        row.classList.add('selected');
+        selectedPlatformRow = row;
+        autoFillFirstRecord();
+      }
+    });
+  });
+
+  function autoFillFirstRecord() {
+    if (!selectedPlatformRow) return;
+    const firstRow = document.querySelector('.main-row');
+    const st = firstRow.querySelector('.startTime');
+    const et = firstRow.querySelector('.endTime');
+    const gmv = firstRow.querySelector('.gmv');
+    const cost = firstRow.querySelector('.cost');
+    if (!st.value) st.value = selectedPlatformRow.dataset.start;
+    if (!et.value) et.value = selectedPlatformRow.dataset.end;
+    if (!gmv.value) gmv.value = selectedPlatformRow.dataset.gmv;
+    if (!cost.value) cost.value = selectedPlatformRow.dataset.cost;
+  }
+  autoFillFirstRecord();
+
+  function getSumRecords() {
+    const mainRows = tbody.querySelectorAll('.main-row');
+    let sumGmv = 0, sumCost = 0;
+    mainRows.forEach(row => {
+      const gmv = parseFloat(row.querySelector('.gmv').value) || 0;
+      const cost = parseFloat(row.querySelector('.cost').value) || 0;
+      sumGmv += gmv;
+      sumCost += cost;
+    });
+    return { sumGmv, sumCost };
+  }
+
+  // ========== 核心：双开多选逻辑（修复版） ==========
+  tbody.addEventListener('change', (e) => {
+    const row = e.target.closest('.main-row');
+    if (!row) return;
+
+    // 勾选/取消双开
+    if (e.target.classList.contains('isDoubleOpen')) {
+      const select = row.querySelector('.doubleShop');
+      if (e.target.checked) {
+        select.disabled = false;
+      } else {
+        select.disabled = true;
+        // 清空选中
+        Array.from(select.options).forEach(opt => opt.selected = false);
+        removeAllSubRows(row);
+      }
+      return;
+    }
+
+    // 双开店铺多选改变
+    if (e.target.classList.contains('doubleShop')) {
+      createSubRows(row);
+      return;
+    }
+
+    // 人员变更同步
+    if (['anchor','control','fieldControl','operator'].some(c => e.target.classList.contains(c))) {
+      syncStaff(row);
+    }
+  });
+
+  // 根据选中项生成辅店行
+  function createSubRows(mainRow) {
+    removeAllSubRows(mainRow);
+    const select = mainRow.querySelector('.doubleShop');
+    // 正确获取多选值
+    const selectedShops = Array.from(select.selectedOptions).map(o => o.value);
+
+    selectedShops.forEach(shop => {
+      const tr = document.createElement('tr');
+      tr.className = 'sub-row';
+      tr.innerHTML = `
+        <td><input type="text" class="gray-input" value="${shop}" readonly></td>
+        <td><input type="datetime-local" value="${mainRow.querySelector('.startTime').value}"> ~ <input type="datetime-local" value="${mainRow.querySelector('.endTime').value}"></td>
+        <td></td>
+        <td></td>
+        <td><input type="number" step="0.01"></td>
+        <td><input type="number" step="0.01"></td>
+        <td><select disabled class="disabled-select"><option>同步主店</option></select></td>
+        <td><select disabled class="disabled-select"><option>同步主店</option></select></td>
+        <td><select disabled class="disabled-select"><option>同步主店</option></select></td>
+        <td><select disabled class="disabled-select"><option>同步主店</option></select></td>
+        <td><input type="text"></td>
+        <td><span class="file-icon"></span></td>
+        <td><input type="number"></td>
+        <td><input type="text"></td>
+        <td><input type="number"></td>
+        <td><input type="text"></td>
+        <td></td>
+      `;
+      mainRow.after(tr);
+    });
+
+    syncStaff(mainRow);
+  }
+
+  function removeAllSubRows(row) {
+    let next = row.nextElementSibling;
+    while (next && next.classList.contains('sub-row')) {
+      const tmp = next.nextElementSibling;
+      next.remove();
+      next = tmp;
+    }
+  }
+
+  function syncStaff(mainRow) {
+    const a = mainRow.querySelector('.anchor').value || '同步主店';
+    const c = mainRow.querySelector('.control').value || '同步主店';
+    const f = mainRow.querySelector('.fieldControl').value || '同步主店';
+    const o = mainRow.querySelector('.operator').value || '同步主店';
+    let next = mainRow.nextElementSibling;
+    while (next && next.classList.contains('sub-row')) {
+      const s = next.querySelectorAll('.disabled-select');
+      s[0].innerHTML = `<option>${a}</option>`;
+      s[1].innerHTML = `<option>${c}</option>`;
+      s[2].innerHTML = `<option>${f}</option>`;
+      s[3].innerHTML = `<option>${o}</option>`;
+      next = next.nextElementSibling;
+    }
+  }
+
+  // 新增记录
+  document.getElementById('addRecord').addEventListener('click', () => {
+    const rows = tbody.querySelectorAll('.main-row');
+    const last = rows[rows.length-1];
+    const lastEnd = last.querySelector('.endTime').value;
+    let newStart = '';
+    if (lastEnd) {
+      const d = new Date(lastEnd);
+      d.setMinutes(d.getMinutes()+1);
+      newStart = d.toISOString().slice(0,16);
+    }
+    const newEnd = selectedPlatformRow ? selectedPlatformRow.dataset.end : '';
+    const { sumGmv, sumCost } = getSumRecords();
+    const pG = selectedPlatformRow ? parseFloat(selectedPlatformRow.dataset.gmv)||0 :0;
+    const pC = selectedPlatformRow ? parseFloat(selectedPlatformRow.dataset.cost)||0 :0;
+    const rG = Math.max(0, pG-sumGmv).toFixed(2);
+    const rC = Math.max(0, pC-sumCost).toFixed(2);
+
+    recordIndex++;
+    const tr = document.createElement('tr');
+    tr.className = 'main-row';
+    tr.innerHTML = `
+      <td><input type="text" class="shop gray-input" value="${mainShopInput.value}" readonly></td>
+      <td><input type="datetime-local" class="startTime" value="${newStart}"> ~ <input type="datetime-local" class="endTime" value="${newEnd}"></td>
+      <td><input type="checkbox" class="isDoubleOpen"> 是</td>
+      <td>
+        <select class="doubleShop" multiple size="3" disabled>
+          <option value="uena旗舰店(淘宝)">uena旗舰店(淘宝)</option>
+          <option value="uena时装店">uena时装店</option>
+          <option value="uena京东店">uena京东店</option>
+        </select>
+      </td>
+      <td><input type="number" class="gmv" step="0.01" value="${rG}"></td>
+      <td><input type="number" class="cost" step="0.01" value="${rC}"></td>
+      <td><select class="anchor"><option value="">请选择</option><option>宋文慧</option><option>金溢妙</option></select></td>
+      <td><select class="control"><option value="">请选择</option><option>中控1</option><option>中控2</option></select></td>
+      <td><select class="fieldControl"><option value="">请选择</option><option>场控1</option><option>场控2</option></select></td>
+      <td><select class="operator"><option value="">请选择</option><option>运营1</option><option>运营2</option></select></td>
+      <td><input type="text"></td>
+      <td><span class="file-icon"></span></td>
+      <td><input type="number"></td>
+      <td><input type="text"></td>
+      <td><input type="number"></td>
+      <td><input type="text"></td>
+      <td><button class="delete-btn">删除</button></td>
+    `;
+    tbody.appendChild(tr);
+    updateDel();
+  });
+
+  // 删除
+  tbody.addEventListener('click', e => {
+    if (e.target.classList.contains('delete-btn') && !e.target.disabled) {
+      const r = e.target.closest('.main-row');
+      removeAllSubRows(r);
+      r.remove();
+      updateDel();
+    }
+  });
+
+  function updateDel() {
+    const btns = tbody.querySelectorAll('.delete-btn');
+    btns.forEach((b,i) => b.disabled = i===0);
+  }
+
+  // 顶部店铺切换：清空双开、同步店铺
+  mainShopInput.addEventListener('change', () => {
+    const val = mainShopInput.value;
+    tbody.querySelectorAll('.main-row .shop').forEach(i => i.value = val);
+    tbody.querySelectorAll('.isDoubleOpen').forEach(cb => {
+      cb.checked = false;
+      const select = cb.closest('.main-row').querySelector('.doubleShop');
+      select.disabled = true;
+      Array.from(select.options).forEach(opt => opt.selected = false);
+      removeAllSubRows(cb.closest('.main-row'));
+    });
+  });
+
+  document.getElementById('confirmBtn').onclick = ()=>alert('保存并确定');
+  document.getElementById('saveBtn').onclick = ()=>alert('保存成功');
+  document.getElementById('cancelBtn').onclick = ()=>alert('已取消');
+</script>
+</body>
+</html>
